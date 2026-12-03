@@ -5,10 +5,20 @@ Add-in Excel VBA lập **Bảng tổng hợp giá dự thầu** và **Bảng ph�
 
 ## Cài đặt
 
-1. Chép `build\GiaDuThau.xlam` vào thư mục `%AppData%\Microsoft\AddIns`
-   (thư mục này Excel tin cậy sẵn nên macro chạy được không cần hỏi).
-2. Excel → **File → Options → Add-ins** → Manage: *Excel Add-ins* → **Go…** → tick **GiaDuThau** → OK.
-3. Trên Ribbon xuất hiện tab **Giá dự thầu** với 4 nút.
+**Cách 1 – bộ cài (khuyên dùng):** tải `GiaDuThau_Setup.exe` trên
+[Releases](https://github.com/khoacrab-97/addin_giaduthau/releases/latest), chạy, đóng Excel khi được nhắc → xong.
+Mở Excel là có tab **Giá dự thầu**.
+
+- Bộ cài chép add-in vào `%AppData%\Microsoft\AddIns` (thư mục Excel tin cậy sẵn) và đăng ký để Excel tự nạp
+  (khóa `OPEN`/`OPENn` trong `HKCU\Software\Microsoft\Office\<phiên bản>\Excel\Options`; add-in khác đã có được giữ nguyên).
+- Cài cho người dùng hiện tại, **không cần quyền Administrator**. Chạy lại bộ cài để cài đè / sửa lỗi.
+- File exe chưa ký số nên Windows có thể hiện *"Windows protected your PC"* → bấm **More info → Run anyway**.
+
+**Cách 2 – thủ công:** chép `GiaDuThau.xlam` vào `%AppData%\Microsoft\AddIns`, rồi Excel → **File → Options →
+Add-ins** → Manage: *Excel Add-ins* → **Go…** → tick **GiaDuThau** → OK.
+
+**Gỡ:** Excel → File → Options → Add-ins → Go… → bỏ tick **GiaDuThau**, rồi xóa file
+`%AppData%\Microsoft\AddIns\GiaDuThau.xlam`.
 
 Yêu cầu: Excel 2010 trở lên trên Windows (32 hoặc 64-bit).
 
@@ -80,11 +90,11 @@ Nút **Cập nhật** đọc bản phát hành mới nhất (`releases/latest`) 
 Phát hành bản mới:
 
 1. Tăng `GDT_VERSION` trong `src\modUpdate.bas` (vd `1.2.0`).
-2. `python build.py`, chạy các test.
-3. Tạo Release có tag `v` + phiên bản và đính kèm file add-in:
+2. `python build.py` (tạo cả `GiaDuThau.xlam` và `GiaDuThau_Setup.exe`), chạy các test.
+3. Tạo Release có tag `v` + phiên bản và đính kèm cả 2 file (nút Cập nhật dùng file `.xlam`, người cài mới dùng file `.exe`):
 
 ```powershell
-gh release create v1.2.0 build\GiaDuThau.xlam --title "v1.2.0" --notes "Nội dung thay đổi"
+gh release create v1.2.0 build\GiaDuThau.xlam build\GiaDuThau_Setup.exe --title "v1.2.0" --notes "Nội dung thay đổi"
 ```
 
 Tag phải lớn hơn `GDT_VERSION` của bản người dùng đang dùng thì mới được báo cập nhật; Release dạng
@@ -100,3 +110,5 @@ Tag phải lớn hơn `GDT_VERSION` của bản người dùng đang dùng thì 
 - `tests\test_flow.py` — chạy toàn bộ quy trình trên workbook mới (32 kiểm tra); kết quả lưu ở
   `tests\ket_qua_test_flow.xlsx` để xem.
 - `tests\test_update.py <url .xlam>` — kiểm tra so sánh phiên bản, đọc JSON Releases, gọi API thật và cài từ URL.
+- `tests\test_installer.py` — chạy bộ cài `/silent` vào thư mục và khóa registry thử (không đụng Excel thật).
+- `installer\Setup.cs` — mã nguồn bộ cài (C#, biên dịch bằng `csc.exe` của .NET Framework 4 có sẵn trong Windows).

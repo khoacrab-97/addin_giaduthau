@@ -1,4 +1,5 @@
-"""Build GiaDuThau.xlam from src/ (cần Excel + pywin32; Excel phải bật 'Trust access to the VBA project object model').
+"""Build GiaDuThau.xlam from src/ (cần Excel + pywin32; Excel phải bật 'Trust access to the VBA project object model')
+và bộ cài GiaDuThau_Setup.exe (nhúng file .xlam, biên dịch bằng csc.exe của .NET Framework 4 có sẵn trong Windows).
 
     python build.py
 
@@ -8,6 +9,7 @@ và chú thích tiếng Việt được bỏ dấu.
 import os
 import re
 import shutil
+import subprocess
 import sys
 import unicodedata
 import zipfile
@@ -18,6 +20,8 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
 OUT_DIR = os.path.join(ROOT, "build")
 OUT = os.path.join(OUT_DIR, "GiaDuThau.xlam")
+SETUP = os.path.join(OUT_DIR, "GiaDuThau_Setup.exe")
+CSC = os.path.join(os.environ["WINDIR"], "Microsoft.NET", "Framework64", "v4.0.30319", "csc.exe")
 
 MODULES = ["modUtil", "modConfig", "modBangGia", "modPhanTich", "modUpdate", "modRibbon"]
 FORM = "frmThietLap"
@@ -179,7 +183,24 @@ def inject_ribbon():
     shutil.move(tmp, OUT)
 
 
+def build_installer():
+    version = re.search(r'GDT_VERSION As String = "([^"]+)"', read_src("modUpdate.bas")).group(1)
+    with open(os.path.join(ROOT, "installer", "Setup.cs"), encoding="utf-8") as f:
+        code = f.read().replace("{VERSION}", version)
+    cs = os.path.join(OUT_DIR, "Setup.tmp.cs")
+    with open(cs, "w", encoding="utf-8") as f:
+        f.write(code)
+    try:
+        subprocess.run([CSC, "/nologo", "/target:winexe", "/codepage:65001", "/optimize+",
+                        "/out:" + SETUP, "/resource:" + OUT + ",GiaDuThau.xlam",
+                        "/r:System.Windows.Forms.dll", cs], check=True)
+    finally:
+        os.remove(cs)
+
+
 if __name__ == "__main__":
     build_workbook()
     inject_ribbon()
+    build_installer()
     print("OK:", OUT)
+    print("OK:", SETUP)
