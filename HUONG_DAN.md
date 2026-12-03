@@ -20,6 +20,7 @@ Yêu cầu: Excel 2010 trở lên trên Windows (32 hoặc 64-bit).
 | **Phân tích đơn giá** | Tạo sheet "Phân tích" (25 cột A→Y như mẫu, hệ số ở dòng 5), điền công thức Đơn giá `=VLOOKUP(Số TT,'Phân tích'!…,24,0)`, Thành tiền `=D*F`, `SUBTOTAL` từng hạng mục và dòng **Giá dự thầu**. |
 | **Refresh** | Sau khi thêm/xóa/chèn công tác hoặc sửa khối lượng ở Bảng giá: dựng lại sheet Phân tích, **giữ nguyên** VL, NC, MTC đã nhập và các công thức sửa tay riêng từng dòng (vd hệ số 1.45612 của hạng mục cây xanh). Báo công tác mới cần nhập chi phí, dòng đã bị xóa, Số TT trùng. |
 | **Thiết lập** | Sửa hệ số, thêm/xóa/sắp xếp cột, viết công thức cho sheet Phân tích (xem bên dưới). |
+| **Cập nhật** | Kiểm tra bản mới trên [GitHub Releases](https://github.com/khoacrab-97/addin_giaduthau/releases), tải về và cài đặt. Bản mới có hiệu lực sau khi **đóng hết Excel và mở lại**. |
 
 ### Nhập Bảng giá (từ dòng 6)
 
@@ -70,6 +71,25 @@ Thiết lập lưu riêng trong từng workbook, nên mỗi gói thầu có hệ
 - Dòng tổng "Giá dự thầu" được giữ nguyên vị trí (các ô tham chiếu tới nó không bị hỏng); chỉ khi có công tác thêm
   **bên dưới** dòng tổng thì dòng tổng mới được tạo lại ở cuối.
 
+## Cập nhật & phát hành bản mới
+
+Nút **Cập nhật** đọc bản phát hành mới nhất (`releases/latest`) của repo, so sánh tag (vd `v1.2.0`) với phiên bản
+đang dùng (`GDT_VERSION` trong `src\modUpdate.bas`). Nếu có bản mới: tải file `.xlam` đính kèm về cạnh add-in
+(`GiaDuThau.xlam.new`); vì Excel đang khóa file add-in, một tiến trình ẩn chờ Excel đóng rồi thay file.
+
+Phát hành bản mới:
+
+1. Tăng `GDT_VERSION` trong `src\modUpdate.bas` (vd `1.2.0`).
+2. `python build.py`, chạy các test.
+3. Tạo Release có tag `v` + phiên bản và đính kèm file add-in:
+
+```powershell
+gh release create v1.2.0 build\GiaDuThau.xlam --title "v1.2.0" --notes "Nội dung thay đổi"
+```
+
+Tag phải lớn hơn `GDT_VERSION` của bản người dùng đang dùng thì mới được báo cập nhật; Release dạng
+*draft* / *pre-release* không được tính.
+
 ## Mã nguồn & build lại
 
 - `src\*.bas`, `src\frmThietLap.code.bas`, `src\customUI.xml` — mã nguồn (UTF-8, có dấu).
@@ -79,3 +99,4 @@ Thiết lập lưu riêng trong từng workbook, nên mỗi gói thầu có hệ
 - `tests\test_sample.py <file mẫu>` — Refresh trên bản sao file mẫu, so sánh công thức và tổng giá trước/sau.
 - `tests\test_flow.py` — chạy toàn bộ quy trình trên workbook mới (32 kiểm tra); kết quả lưu ở
   `tests\ket_qua_test_flow.xlsx` để xem.
+- `tests\test_update.py <url .xlam>` — kiểm tra so sánh phiên bản, đọc JSON Releases, gọi API thật và cài từ URL.

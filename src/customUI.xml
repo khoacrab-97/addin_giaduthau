@@ -21,6 +21,12 @@
                   screentip="Thiết lập hệ số và công thức"
                   supertip="Sửa hệ số, thêm cột / hệ số / công thức mới cho sheet Phân tích."/>
         </group>
+        <group id="grpCapNhat" label="Phiên bản">
+          <button id="btnCapNhat" label="Cập nhật" size="large" imageMso="CheckForUpdates"
+                  onAction="GDT_RB_CapNhat"
+                  screentip="Kiểm tra cập nhật"
+                  supertip="Kiểm tra bản mới trên GitHub Releases, tải về và cài đặt (có hiệu lực sau khi mở lại Excel)."/>
+        </group>
       </tab>
     </tabs>
   </ribbon>

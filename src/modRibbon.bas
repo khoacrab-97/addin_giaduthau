@@ -18,6 +18,14 @@ Public Sub GDT_RB_ThietLap(control As IRibbonControl)
     GDT_ThietLap
 End Sub
 
+Public Sub GDT_RB_CapNhat(control As IRibbonControl)
+    GDT_CapNhat
+End Sub
+
+Public Sub GDT_CapNhat()
+    CheckUpdate
+End Sub
+
 Public Sub GDT_TaoBangGia()
     CreateBangGia
 End Sub

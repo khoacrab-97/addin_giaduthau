@@ -19,7 +19,7 @@ SRC = os.path.join(ROOT, "src")
 OUT_DIR = os.path.join(ROOT, "build")
 OUT = os.path.join(OUT_DIR, "GiaDuThau.xlam")
 
-MODULES = ["modUtil", "modConfig", "modBangGia", "modPhanTich", "modRibbon"]
+MODULES = ["modUtil", "modConfig", "modBangGia", "modPhanTich", "modUpdate", "modRibbon"]
 FORM = "frmThietLap"
 
 # (ProgID, name, left, top, width, height, extra properties)
