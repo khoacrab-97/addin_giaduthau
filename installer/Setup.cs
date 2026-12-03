@@ -13,6 +13,15 @@ using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
+[assembly: AssemblyTitle("Cài đặt add-in Giá dự thầu")]
+[assembly: AssemblyDescription("Cài đặt add-in Excel Giá dự thầu (GiaDuThau.xlam)")]
+[assembly: AssemblyCompany("addin_giaduthau - github.com/khoacrab-97/addin_giaduthau")]
+[assembly: AssemblyProduct("Add-in Giá dự thầu")]
+[assembly: AssemblyCopyright("addin_giaduthau")]
+[assembly: AssemblyVersion("{VERSION}.0")]
+[assembly: AssemblyFileVersion("{VERSION}.0")]
+[assembly: AssemblyInformationalVersion("{VERSION}")]
+
 static class Setup
 {
     const string Version = "{VERSION}";
@@ -53,7 +62,7 @@ static class Setup
             {
                 s.CopyTo(f);
             }
-            if (File.Exists(target + ".new")) File.Delete(target + ".new");   // bản cập nhật dở dang
+            if (File.Exists(target + ".new")) File.Delete(target + ".new");   // bản cập nhật dở dang (v1.2.0 trở về trước)
             List<string> vers = RegisterOpen(regBase, target);
 
             if (silent)

@@ -21,6 +21,7 @@ SRC = os.path.join(ROOT, "src")
 OUT_DIR = os.path.join(ROOT, "build")
 OUT = os.path.join(OUT_DIR, "GiaDuThau.xlam")
 SETUP = os.path.join(OUT_DIR, "GiaDuThau_Setup.exe")
+MANIFEST = os.path.join(ROOT, "installer", "app.manifest")
 CSC = os.path.join(os.environ["WINDIR"], "Microsoft.NET", "Framework64", "v4.0.30319", "csc.exe")
 
 MODULES = ["modUtil", "modConfig", "modBangGia", "modPhanTich", "modUpdate", "modRibbon"]
@@ -227,6 +228,8 @@ def build_workbook():
             comp.Name = m
             set_code(comp, preprocess(read_src(m + ".bas"), m))
 
+        set_code(vbp.VBComponents(wb.CodeName), preprocess(read_src("ThisWorkbook.code.bas"), "ThisWorkbook"))
+
         for m in CLASSES:
             comp = vbp.VBComponents.Add(2)
             comp.Name = m
@@ -286,7 +289,7 @@ def build_installer():
     try:
         subprocess.run([CSC, "/nologo", "/target:winexe", "/codepage:65001", "/optimize+",
                         "/out:" + SETUP, "/resource:" + OUT + ",GiaDuThau.xlam",
-                        "/r:System.Windows.Forms.dll", cs], check=True)
+                        "/r:System.Windows.Forms.dll", "/win32manifest:" + MANIFEST, cs], check=True)
     finally:
         os.remove(cs)
 

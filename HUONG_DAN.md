@@ -13,6 +13,10 @@ Mở Excel là có tab **Giá dự thầu**.
   (khóa `OPEN`/`OPENn` trong `HKCU\Software\Microsoft\Office\<phiên bản>\Excel\Options`; add-in khác đã có được giữ nguyên).
 - Cài cho người dùng hiện tại, **không cần quyền Administrator**. Chạy lại bộ cài để cài đè / sửa lỗi.
 - File exe chưa ký số nên Windows có thể hiện *"Windows protected your PC"* → bấm **More info → Run anyway**.
+- **Phần mềm diệt virus chặn** (vd Kaspersky báo `HEUR:Trojan.Win32.Generic`): đây là báo nhầm do exe chưa ký số và
+  ghi registry để Excel tự nạp add-in. Cách xử lý: dùng **Cách 2** (chỉ tải file `.xlam`), hoặc kiểm tra mã SHA256
+  của file (`Get-FileHash GiaDuThau_Setup.exe`) khớp với bản phát hành rồi thêm vào danh sách loại trừ. Nên gửi file
+  cho hãng xem lại (Kaspersky: <https://opentip.kaspersky.com>) để gỡ cảnh báo cho mọi máy.
 
 **Cách 2 – thủ công:** chép `GiaDuThau.xlam` vào `%AppData%\Microsoft\AddIns`, rồi Excel → **File → Options →
 Add-ins** → Manage: *Excel Add-ins* → **Go…** → tick **GiaDuThau** → OK.
@@ -30,7 +34,7 @@ Yêu cầu: Excel 2010 trở lên trên Windows (32 hoặc 64-bit).
 | **Phân tích đơn giá** | Tạo sheet "Phân tích" (25 cột A→Y như mẫu, hệ số ở dòng 5), điền công thức Đơn giá `=VLOOKUP(Số TT,'Phân tích'!…,24,0)`, Thành tiền `=D*F`, `SUBTOTAL` từng hạng mục và dòng **Giá dự thầu**. |
 | **Refresh** | Sau khi thêm/xóa/chèn công tác hoặc sửa khối lượng ở Bảng giá: dựng lại sheet Phân tích, **giữ nguyên** VL, NC, MTC đã nhập và các công thức sửa tay riêng từng dòng (vd hệ số 1.45612 của hạng mục cây xanh). Báo công tác mới cần nhập chi phí, dòng đã bị xóa, Số TT trùng. |
 | **Thiết lập** | Sửa hệ số, thêm/xóa/sắp xếp cột, viết công thức cho sheet Phân tích (xem bên dưới). |
-| **Cập nhật** | Kiểm tra bản mới trên [GitHub Releases](https://github.com/khoacrab-97/addin_giaduthau/releases), tải về và cài đặt. Bản mới có hiệu lực sau khi **đóng hết Excel và mở lại**. |
+| **Cập nhật** | Kiểm tra bản mới trên [GitHub Releases](https://github.com/khoacrab-97/addin_giaduthau/releases), tải về và bật ngay, không cần khởi động lại Excel. |
 
 ### Nhập Bảng giá (từ dòng 6)
 
@@ -83,9 +87,15 @@ Thiết lập lưu riêng trong từng workbook, nên mỗi gói thầu có hệ
 
 ## Cập nhật & phát hành bản mới
 
-Nút **Cập nhật** đọc bản phát hành mới nhất (`releases/latest`) của repo, so sánh tag (vd `v1.2.0`) với phiên bản
-đang dùng (`GDT_VERSION` trong `src\modUpdate.bas`). Nếu có bản mới: tải file `.xlam` đính kèm về cạnh add-in
-(`GiaDuThau.xlam.new`); vì Excel đang khóa file add-in, một tiến trình ẩn chờ Excel đóng rồi thay file.
+Nút **Cập nhật** đọc bản phát hành mới nhất (`releases/latest`) của repo, so sánh tag (vd `v1.2.1`) với phiên bản
+đang dùng (`GDT_VERSION` trong `src\modUpdate.bas`). Nếu có bản mới:
+
+1. Tải file `.xlam` đính kèm về cạnh add-in với tên theo phiên bản, vd `GiaDuThau_1.3.0.xlam` (Excel đang khóa
+   file cũ, và không mở được hai file trùng tên).
+2. Bật bản mới bằng chính Excel (`AddIns.Add` + `Installed = True`, như tick trong hộp thoại Add-ins).
+3. Bản mới khi mở (`Workbook_Open`) tắt và xóa các bản `GiaDuThau*.xlam` cũ hơn đang chạy.
+
+Từ v1.2.1 nút Cập nhật không còn chạy PowerShell hay chương trình ngoài (dễ bị phần mềm diệt virus nghi ngờ).
 
 Phát hành bản mới:
 
@@ -103,13 +113,15 @@ Tag phải lớn hơn `GDT_VERSION` của bản người dùng đang dùng thì 
 ## Mã nguồn & build lại
 
 - `src\*.bas`, `src\clsFlatBtn.cls`, `src\frmThietLap.code.bas` (form Thiết lập), `src\frmMsg.code.bas` (hộp thoại
-  thông báo), `src\customUI.xml` — mã nguồn (UTF-8, có dấu). Bố cục, màu và font của 2 form nằm trong `build.py`.
+  thông báo), `src\ThisWorkbook.code.bas` (dọn bản cũ khi mở), `src\customUI.xml` — mã nguồn (UTF-8, có dấu). Bố cục, màu và font của 2 form nằm trong `build.py`.
 - `python build.py` — build lại `build\GiaDuThau.xlam` (cần Excel, `pip install pywin32`, và bật
   *Trust access to the VBA project object model*). Vì VBA chỉ lưu ký tự ANSI, chuỗi tiếng Việt được tự đổi sang
   `U("\u…")` khi build.
 - `tests\test_sample.py <file mẫu>` — Refresh trên bản sao file mẫu, so sánh công thức và tổng giá trước/sau.
 - `tests\test_flow.py` — chạy toàn bộ quy trình trên workbook mới (32 kiểm tra); kết quả lưu ở
   `tests\ket_qua_test_flow.xlsx` để xem.
-- `tests\test_update.py <url .xlam>` — kiểm tra so sánh phiên bản, đọc JSON Releases, gọi API thật và cài từ URL.
+- `tests\test_update.py` — kiểm tra so sánh phiên bản, đọc JSON Releases, gọi API thật; cập nhật thật trong một phiên
+  Excel riêng (bản mới phục vụ từ máy chủ http cục bộ) và dọn bản v1.2.0. Test chụp danh sách add-in của Excel trong
+  registry trước khi chạy và khôi phục nguyên trạng sau đó (`tests\regsnap.py`).
 - `tests\test_installer.py` — chạy bộ cài `/silent` vào thư mục và khóa registry thử (không đụng Excel thật).
-- `installer\Setup.cs` — mã nguồn bộ cài (C#, biên dịch bằng `csc.exe` của .NET Framework 4 có sẵn trong Windows).
+- `installer\Setup.cs`, `installer\app.manifest` — mã nguồn bộ cài (C#, biên dịch bằng `csc.exe` của .NET Framework 4 có sẵn trong Windows).
