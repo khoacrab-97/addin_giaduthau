@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.tmp
+~$*
+# file sinh ra khi chạy tests/test_flow.py
+tests/ket_qua_test_flow.xlsx

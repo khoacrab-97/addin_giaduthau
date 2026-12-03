@@ -1,0 +1,81 @@
+# Add-in Giá dự thầu (GiaDuThau.xlam)
+
+Add-in Excel VBA lập **Bảng tổng hợp giá dự thầu** và **Bảng phân tích đơn giá** theo đúng mẫu
+`CVKP60_Bảng giá dự thầu.xlsx`.
+
+## Cài đặt
+
+1. Chép `build\GiaDuThau.xlam` vào thư mục `%AppData%\Microsoft\AddIns`
+   (thư mục này Excel tin cậy sẵn nên macro chạy được không cần hỏi).
+2. Excel → **File → Options → Add-ins** → Manage: *Excel Add-ins* → **Go…** → tick **GiaDuThau** → OK.
+3. Trên Ribbon xuất hiện tab **Giá dự thầu** với 4 nút.
+
+Yêu cầu: Excel 2010 trở lên trên Windows (32 hoặc 64-bit).
+
+## Cách dùng
+
+| Nút | Việc làm |
+|---|---|
+| **Tạo Bảng giá** | Hỏi *Yes* = tạo sheet mới "Bảng giá", *No* = tạo tại ô A1 của sheet hiện tại. Tạo tiêu đề, dòng 5 là tiêu đề cột, kẻ sẵn 50 dòng. |
+| **Phân tích đơn giá** | Tạo sheet "Phân tích" (25 cột A→Y như mẫu, hệ số ở dòng 5), điền công thức Đơn giá `=VLOOKUP(Số TT,'Phân tích'!…,24,0)`, Thành tiền `=D*F`, `SUBTOTAL` từng hạng mục và dòng **Giá dự thầu**. |
+| **Refresh** | Sau khi thêm/xóa/chèn công tác hoặc sửa khối lượng ở Bảng giá: dựng lại sheet Phân tích, **giữ nguyên** VL, NC, MTC đã nhập và các công thức sửa tay riêng từng dòng (vd hệ số 1.45612 của hạng mục cây xanh). Báo công tác mới cần nhập chi phí, dòng đã bị xóa, Số TT trùng. |
+| **Thiết lập** | Sửa hệ số, thêm/xóa/sắp xếp cột, viết công thức cho sheet Phân tích (xem bên dưới). |
+
+### Nhập Bảng giá (từ dòng 6)
+
+- Cột: **A** Số TT · **B** Mô tả · C Yêu cầu kỹ thuật · **D** Khối lượng · **E** Đơn vị tính · F, G do add-in điền.
+- **Dòng hạng mục**: Số TT không có dấu chấm (`1`, `2`, `A`, `I`…) và **để trống khối lượng** → được tính `SUBTOTAL`, in đậm.
+- **Dòng công tác**: có khối lượng (Số TT dạng `1.1`, `2.1.3`…) → có Đơn giá và Thành tiền.
+- **Dòng diễn giải** (vd `2.1 Phần ống thoát nước:`): để trống khối lượng.
+- Số TT phải **không trùng nhau** (là khóa để VLOOKUP và để Refresh nhận ra công tác).
+- Cột A được định dạng Text nên gõ `1.10` vẫn giữ nguyên là `1.10`.
+
+### Nhập Phân tích
+
+Nhập chi phí **Vật liệu, Nhân công, Máy thi công** (cột E, F, G) cho từng công tác; các cột sau tự tính.
+Hệ số có thể sửa thẳng ở dòng 5 (I5, J5, L5, M5, O5, Q5, S5, V5, W5) — lần Refresh/Thiết lập sau sẽ giữ giá trị này.
+
+## Thiết lập: viết công thức cho cột
+
+Mỗi cột có: **Mã cột**, **Nhóm**, **Loại**, **Hệ số**, **Tiêu đề**, **Công thức**, định dạng số, độ rộng.
+
+- **Loại**
+  - *Nguồn Bảng giá*: lấy từ cột A/B/C/D/E của Bảng giá (STT, MOTA, DVT, KL).
+  - *Nhập*: người dùng nhập; được giữ lại khi Refresh.
+  - *Công thức*: viết như công thức Excel, dùng được mọi hàm (ROUND, ROUNDDOWN, IF, MAX…).
+- **Tham chiếu trong công thức**
+  - `{MÃ}` → ô cùng dòng của cột có mã đó. Vd `=ROUND({T}*{HS}%,0)`.
+  - `{HS}` → hệ số của chính cột này (ô dòng 5, tuyệt đối, vd `$L$5`).
+  - `{HS:MÃ}` → hệ số của cột khác.
+  - Nút **Chèn** chèn sẵn các tham chiếu này vào ô công thức.
+- **Tiêu đề**: `{HS}` trong tiêu đề hiển thị giá trị hệ số, vd `Chi phí chung (C) C=T*{HS}%` → `="…C=T*"&L5&"%"` như file mẫu.
+- **Nhóm**: các cột liền kề cùng nhóm được gộp ô ở dòng 6 (vd "Chi phí"). Hai nhóm trùng tên đứng cạnh nhau thì thêm `#1`, `#2` (phần sau `#` không hiển thị).
+- **Có dòng tổng**: dòng 5 của cột là `SUBTOTAL(9,…)` (như cột Thành tiền T, Y).
+- **Là cột Đơn giá dự thầu**: cột trả về Bảng giá qua VLOOKUP (mặc định cột X). Chỉ được 1 cột.
+- Cột đầu tiên luôn là **STT** (khóa VLOOKUP). Đổi mã cột thì công thức đang dùng mã đó tự đổi theo.
+- **Lưu và áp dụng**: lưu thiết lập vào workbook (sheet ẩn `GDT_ThietLap`) và dựng lại sheet Phân tích nếu đã có.
+  **Khôi phục mặc định** trả về đúng bộ cột/hệ số của file mẫu.
+
+Thiết lập lưu riêng trong từng workbook, nên mỗi gói thầu có hệ số riêng. File kết quả lưu dạng `.xlsx` bình thường
+(macro nằm trong add-in, không nằm trong file).
+
+## Lưu ý
+
+- Dùng được với file làm tay theo mẫu cũ (sheet "Bảng giá" / "Phân tích" có sẵn): bấm **Refresh** là add-in nhận
+  bảng, giữ toàn bộ dữ liệu nhập. Đã thử trên file CVKP60: công thức và tổng giá dự thầu (10.576.208.359) không đổi.
+- Công thức sửa tay ở một dòng được giữ theo **vị trí tương đối**. Nếu chèn cột mới *xen giữa* cột chứa công thức sửa tay
+  và cột nó tham chiếu, hãy kiểm tra lại các ô đó.
+- Dữ liệu nhập ở sheet Phân tích được khớp theo Số TT: nếu đổi Số TT của một công tác, add-in coi đó là công tác mới
+  (sẽ báo trong thông báo sau Refresh).
+- Dòng tổng "Giá dự thầu" được giữ nguyên vị trí (các ô tham chiếu tới nó không bị hỏng); chỉ khi có công tác thêm
+  **bên dưới** dòng tổng thì dòng tổng mới được tạo lại ở cuối.
+
+## Mã nguồn & build lại
+
+- `src\*.bas`, `src\frmThietLap.code.bas`, `src\customUI.xml` — mã nguồn (UTF-8, có dấu).
+- `python build.py` — build lại `build\GiaDuThau.xlam` (cần Excel, `pip install pywin32`, và bật
+  *Trust access to the VBA project object model*). Vì VBA chỉ lưu ký tự ANSI, chuỗi tiếng Việt được tự đổi sang
+  `U("\u…")` khi build.
+- `tests\test_sample.py <file mẫu>` — Refresh trên bản sao file mẫu, so sánh công thức và tổng giá trước/sau.
+- `tests\test_flow.py` — chạy toàn bộ quy trình trên workbook mới (32 kiểm tra); kết quả lưu ở
+  `tests\ket_qua_test_flow.xlsx` để xem.
