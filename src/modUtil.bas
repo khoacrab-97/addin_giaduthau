@@ -2,13 +2,22 @@ Option Explicit
 
 ' Tiện ích chung: chuỗi Unicode, hộp thoại Unicode, tìm sheet/name, dòng cuối...
 
-Private Declare PtrSafe Function MessageBoxW Lib "user32" (ByVal hWnd As LongPtr, ByVal lpText As LongPtr, _
-    ByVal lpCaption As LongPtr, ByVal uType As Long) As Long
+Private Declare PtrSafe Function FindWindowW Lib "user32" (ByVal lpClassName As LongPtr, ByVal lpWindowName As LongPtr) As LongPtr
+Private Declare PtrSafe Function DefWindowProcW Lib "user32" (ByVal hWnd As LongPtr, ByVal wMsg As Long, _
+    ByVal wParam As LongPtr, ByVal lParam As LongPtr) As LongPtr
+
+' Màu theo loại thông báo (BGR)
+Public Const CLR_INFO As Long = &H467321     ' xanh lá
+Public Const CLR_ASK As Long = &HD47800      ' xanh dương
+Public Const CLR_WARN As Long = &H1A8CE8     ' cam
+Public Const CLR_ERR As Long = &H1C2BC4      ' đỏ
 
 ' Chế độ kiểm thử tự động: không hiện hộp thoại, ghi lại nội dung
 Public gSilent As Boolean
 Public gAnswer As Long
 Public gLog As String
+
+Public gHover As Object     ' nút phẳng đang được rê chuột (clsFlatBtn)
 
 ' Giải mã \uXXXX và \n (mã VBA chỉ lưu ký tự ANSI nên tiếng Việt được mã hóa khi build)
 Public Function U(ByVal s As String) As String
@@ -44,17 +53,71 @@ Public Sub Msg(ByVal text As String, Optional ByVal icon As Long = vbInformation
     If gSilent Then
         gLog = gLog & text & vbLf
     Else
-        MessageBoxW Application.hWnd, StrPtr(text), StrPtr(AppTitle()), icon
+        ShowDialog text, icon, vbOKOnly, ""
     End If
 End Sub
 
-Public Function Ask(ByVal text As String, Optional ByVal buttons As Long = vbYesNo) As Long
+' captions: chữ trên các nút, cách nhau bằng "|" (vd "Sheet mới|Sheet hiện tại|Hủy"); trống = Có/Không/Hủy
+Public Function Ask(ByVal text As String, Optional ByVal buttons As Long = vbYesNo, _
+                    Optional ByVal captions As String = "") As Long
     If gSilent Then
         gLog = gLog & "[?] " & text & vbLf
         Ask = gAnswer
     Else
-        Ask = MessageBoxW(Application.hWnd, StrPtr(text), StrPtr(AppTitle()), buttons Or vbQuestion)
+        Ask = ShowDialog(text, vbQuestion, buttons, captions)
     End If
+End Function
+
+Private Function ShowDialog(ByVal text As String, ByVal icon As Long, ByVal buttons As Long, _
+                            ByVal captions As String) As Long
+    Dim f As frmMsg
+    Set f = New frmMsg
+    f.Setup text, icon, buttons, captions
+    f.Show
+    ShowDialog = f.Result
+    Unload f
+End Function
+
+' Đặt tiêu đề Unicode cho cửa sổ UserForm (thuộc tính Caption chỉ nhận ANSI)
+Public Sub SetFormTitle(ByVal frm As Object, ByVal t As String)
+    Dim h As LongPtr
+    frm.Caption = "GDT_FRM_" & Format$(Timer * 100, "0")
+    h = FindWindowW(StrPtr("ThunderDFrame"), StrPtr(frm.Caption))
+    If h <> 0 Then
+        DefWindowProcW h, &HC, 0, StrPtr(t)
+    Else
+        frm.Caption = "Gia du thau"
+    End If
+End Sub
+
+' ---- nút phẳng (xem clsFlatBtn) ----
+Public Function FlatButtons(ByVal frm As Object) As Collection
+    Dim c As Object, b As clsFlatBtn, col As New Collection
+    For Each c In frm.Controls
+        If Right$(c.Name, 3) = "_bg" Then
+            Set b = New clsFlatBtn
+            b.Init frm, frm.Controls(Left$(c.Name, Len(c.Name) - 3))
+            col.Add b
+        End If
+    Next
+    Set FlatButtons = col
+End Function
+
+Public Sub SetHover(ByVal b As Object)
+    If b Is gHover Then Exit Sub
+    ClearHover
+    Set gHover = b
+    b.Hover True
+End Sub
+
+Public Sub ClearHover()
+    On Error Resume Next        ' nút có thể thuộc form đã đóng
+    If Not gHover Is Nothing Then gHover.Hover False
+    Set gHover = Nothing
+End Sub
+
+Public Function Darken(ByVal c As Long) As Long
+    Darken = RGB((c And &HFF&) * 0.88, ((c \ &H100&) And &HFF&) * 0.88, ((c \ &H10000) And &HFF&) * 0.88)
 End Function
 
 ' Dùng cho kiểm thử tự động

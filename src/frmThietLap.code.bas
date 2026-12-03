@@ -2,17 +2,24 @@ Option Explicit
 
 ' Form Thiết lập: danh sách cột của sheet Phân tích, hệ số, công thức mẫu.
 
-Private Declare PtrSafe Function FindWindowW Lib "user32" (ByVal lpClassName As LongPtr, ByVal lpWindowName As LongPtr) As LongPtr
-Private Declare PtrSafe Function DefWindowProcW Lib "user32" (ByVal hWnd As LongPtr, ByVal wMsg As Long, _
-    ByVal wParam As LongPtr, ByVal lParam As LongPtr) As LongPtr
-
 Private mCfg As Variant
 Private mWb As Workbook
 Private mRen As Object      ' mã cũ -> mã mới (đổi tên cột)
+Private mBtns As Collection ' nút phẳng
 
 Private Sub UserForm_Initialize()
     Dim pt As Worksheet, codes As Variant
-    SetTitle "Thiết lập Phân tích đơn giá"
+    SetFormTitle Me, "Thiết lập Phân tích đơn giá"
+    lblTitle.Caption = "Thiết lập Phân tích đơn giá"
+    lblSub.Caption = "Cột, hệ số và công thức của sheet Phân tích — lưu riêng trong workbook '" & ActiveWorkbook.Name & "'"
+    lblSec1.Caption = "DANH SÁCH CỘT"
+    lblSec2.Caption = "CHI TIẾT CỘT"
+    lblH1.Caption = "Cột"
+    lblH2.Caption = "Mã"
+    lblH3.Caption = "Tiêu đề"
+    lblH4.Caption = "Loại"
+    lblH5.Caption = "Hệ số"
+    lblH6.Caption = "Công thức"
     lblMa.Caption = "Mã cột"
     lblNhom.Caption = "Nhóm"
     lblLoai.Caption = "Loại"
@@ -22,14 +29,14 @@ Private Sub UserForm_Initialize()
     lblDoRong.Caption = "Độ rộng"
     lblTieuDe.Caption = "Tiêu đề"
     lblDinhDang.Caption = "Định dạng số"
-    lblCT.Caption = "Công thức"
-    lblChen.Caption = "Chèn tham chiếu:"
+    lblCT.Caption = "CÔNG THỨC"
+    lblChen.Caption = "Chèn tham chiếu"
     btnChen.Caption = "Chèn"
     lblHint.Caption = "{MÃ} = ô cùng dòng của cột có mã đó;  {HS} = hệ số của cột này (dòng 5);  " & _
         "{HS:MÃ} = hệ số của cột khác. Dùng được mọi hàm Excel (ROUND, ROUNDDOWN, IF, MAX...). " & _
         "Trong Tiêu đề, {HS} sẽ hiển thị giá trị hệ số. Nhóm: các cột liền kề cùng nhóm được gộp ô; thêm #1, #2 để tách nhóm trùng tên."
-    btnLen.Caption = "Lên"
-    btnXuong.Caption = "Xuống"
+    btnLen.Caption = "▲  Lên"
+    btnXuong.Caption = "▼  Xuống"
     btnXoa.Caption = "Xóa cột"
     btnMacDinh.Caption = "Khôi phục mặc định"
     btnThem.Caption = "Thêm cột mới"
@@ -39,8 +46,7 @@ Private Sub UserForm_Initialize()
     cboLoai.AddItem "Nhập"
     cboLoai.AddItem "Công thức"
     cboLoai.AddItem "Nguồn Bảng giá"
-    lstCols.ColumnCount = 6
-    lstCols.ColumnWidths = "26;44;168;84;38;170"
+    Set mBtns = FlatButtons(Me)
 
     Set mRen = CreateObject("Scripting.Dictionary")
     Set mWb = ActiveWorkbook
@@ -53,17 +59,6 @@ Private Sub UserForm_Initialize()
         SyncCoef pt, codes, mCfg
     End If
     FillList 1
-End Sub
-
-Private Sub SetTitle(ByVal t As String)
-    Dim h As LongPtr
-    Me.Caption = "GDT_FRM_" & Format$(Timer * 100, "0")
-    h = FindWindowW(StrPtr("ThunderDFrame"), StrPtr(Me.Caption))
-    If h <> 0 Then
-        DefWindowProcW h, &HC, 0, StrPtr(t)
-    Else
-        Me.Caption = "Thiet lap"
-    End If
 End Sub
 
 Private Sub FillList(ByVal sel As Long)
@@ -120,7 +115,7 @@ End Sub
 
 Private Sub cboLoai_Change()
     txtCT.Enabled = (cboLoai.ListIndex <> 0)
-    lblCT.Caption = IIf(cboLoai.ListIndex = 2, "Cột Bảng giá", "Công thức")
+    lblCT.Caption = IIf(cboLoai.ListIndex = 2, "CỘT BẢNG GIÁ (STT, MOTA, DVT, KL)", "CÔNG THỨC")
 End Sub
 
 Private Function LoaiCode() As String
@@ -184,7 +179,7 @@ Private Function ReadEditor(ByVal k As Long, ByVal skipK As Long) As Boolean
     ReadEditor = True
 End Function
 
-Private Sub btnCapNhat_Click()
+Public Sub btnCapNhat_Click()
     Dim k As Long
     k = lstCols.ListIndex + 1
     If k < 1 Then Msg "Hãy chọn một cột trong danh sách.", vbExclamation: Exit Sub
@@ -192,7 +187,7 @@ Private Sub btnCapNhat_Click()
     If ReadEditor(k, k) Then FillList k
 End Sub
 
-Private Sub btnThem_Click()
+Public Sub btnThem_Click()
     Dim pos As Long, n As Long
     n = UBound(mCfg, 1)
     pos = lstCols.ListIndex + 2            ' chèn sau cột đang chọn
@@ -206,7 +201,7 @@ Private Sub btnThem_Click()
     End If
 End Sub
 
-Private Sub btnXoa_Click()
+Public Sub btnXoa_Click()
     Dim k As Long, i As Long, ma As String
     k = lstCols.ListIndex + 1
     If k < 1 Then Exit Sub
@@ -220,12 +215,12 @@ Private Sub btnXoa_Click()
         End If
     Next
     If Ask("Xóa cột " & ColL(k) & " (" & ma & ")?" & _
-           IIf(mCfg(k, F_LOAI) = "NHAP", "\nDữ liệu đã nhập ở cột này sẽ bị mất khi áp dụng.", "")) <> vbYes Then Exit Sub
+           IIf(mCfg(k, F_LOAI) = "NHAP", "\nDữ liệu đã nhập ở cột này sẽ bị mất khi áp dụng.", ""), vbYesNo, "Xóa cột|Hủy") <> vbYes Then Exit Sub
     DeleteRow k
     FillList k
 End Sub
 
-Private Sub btnLen_Click()
+Public Sub btnLen_Click()
     Dim k As Long
     k = lstCols.ListIndex + 1
     If k <= 2 Then Exit Sub                 ' cột STT luôn ở đầu
@@ -233,7 +228,7 @@ Private Sub btnLen_Click()
     FillList k - 1
 End Sub
 
-Private Sub btnXuong_Click()
+Public Sub btnXuong_Click()
     Dim k As Long
     k = lstCols.ListIndex + 1
     If k < 2 Or k >= UBound(mCfg, 1) Then Exit Sub
@@ -241,19 +236,19 @@ Private Sub btnXuong_Click()
     FillList k + 1
 End Sub
 
-Private Sub btnMacDinh_Click()
-    If Ask("Khôi phục toàn bộ cột, hệ số và công thức về mặc định?") <> vbYes Then Exit Sub
+Public Sub btnMacDinh_Click()
+    If Ask("Khôi phục toàn bộ cột, hệ số và công thức về mặc định?", vbYesNo, "Khôi phục|Hủy") <> vbYes Then Exit Sub
     mCfg = DefaultConfig()
     FillList 1
 End Sub
 
-Private Sub btnChen_Click()
+Public Sub btnChen_Click()
     If cboChen.Text = "" Then Exit Sub
     txtCT.SetFocus
     txtCT.SelText = cboChen.Text
 End Sub
 
-Private Sub btnApDung_Click()
+Public Sub btnApDung_Click()
     Dim er As String, v As Variant, pt As Worksheet, wb As Workbook
     er = ValidateConfig(mCfg)
     If er <> "" Then Msg "Thiết lập chưa hợp lệ:\n" & er, vbExclamation: Exit Sub
@@ -272,8 +267,21 @@ Private Sub btnApDung_Click()
     End If
 End Sub
 
-Private Sub btnDong_Click()
+Public Sub btnDong_Click()
     Unload Me
+End Sub
+
+Private Sub UserForm_Terminate()
+    ClearHover
+End Sub
+
+' rê chuột ra khỏi nút -> trả màu nút
+Private Sub UserForm_MouseMove(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
+    ClearHover
+End Sub
+
+Private Sub lblFoot_MouseMove(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
+    ClearHover
 End Sub
 
 ' ---- thao tác trên mảng cấu hình ----

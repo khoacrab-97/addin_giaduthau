@@ -9,10 +9,9 @@ Private Const BG_TEMPLATE_ROWS As Long = 50
 
 Public Sub CreateBangGia()
     Dim wb As Workbook, ws As Worksheet, ans As Long
-    ans = Ask("Tạo Bảng tổng hợp giá dự thầu:\n\n" & _
-              "-  Yes : tạo trên SHEET MỚI\n" & _
-              "-  No : tạo tại ô A1 của SHEET HIỆN TẠI\n" & _
-              "-  Cancel : hủy", vbYesNoCancel)
+    ans = Ask("Tạo Bảng tổng hợp giá dự thầu ở đâu?\n\n" & _
+              "-  Sheet mới: thêm sheet ""Bảng giá"" vào workbook.\n" & _
+              "-  Sheet hiện tại: tạo bảng tại ô A1 của sheet đang mở.", vbYesNoCancel, "Sheet mới|Sheet hiện tại|Hủy")
     If ans = vbCancel Then Exit Sub
     If ActiveWorkbook Is Nothing Then Workbooks.Add
     Set wb = ActiveWorkbook
@@ -23,7 +22,7 @@ Public Sub CreateBangGia()
         If Not TypeOf wb.ActiveSheet Is Worksheet Then Msg "Sheet hiện tại không phải bảng tính.", vbExclamation: Exit Sub
         Set ws = wb.ActiveSheet
         If Application.WorksheetFunction.CountA(ws.Range("A1:G5")) > 0 Then
-            If Ask("Vùng A1:G5 của sheet '" & ws.Name & "' đang có dữ liệu và sẽ bị ghi đè tiêu đề. Tiếp tục?") <> vbYes Then Exit Sub
+            If Ask("Vùng A1:G5 của sheet '" & ws.Name & "' đang có dữ liệu và sẽ bị ghi đè tiêu đề. Tiếp tục?", vbYesNo, "Ghi đè|Hủy") <> vbYes Then Exit Sub
         End If
     End If
 

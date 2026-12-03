@@ -41,7 +41,7 @@ Public Sub RunPhanTich(ByVal isRefresh As Boolean, Optional ByVal fromSettings A
     Set pt = FindPhanTich(wb)
     If Not pt Is Nothing And Not isRefresh And Not fromSettings Then
         If Ask("Sheet '" & pt.Name & "' đã tồn tại.\n" & _
-               "Cập nhật lại theo Bảng giá? (giữ nguyên VL, NC, MTC đã nhập)") <> vbYes Then Exit Sub
+               "Cập nhật lại theo Bảng giá? (giữ nguyên VL, NC, MTC đã nhập)", vbYesNo, "Cập nhật|Hủy") <> vbYes Then Exit Sub
     End If
 
     calc = Application.Calculation

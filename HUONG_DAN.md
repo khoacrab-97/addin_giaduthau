@@ -26,7 +26,7 @@ Yêu cầu: Excel 2010 trở lên trên Windows (32 hoặc 64-bit).
 
 | Nút | Việc làm |
 |---|---|
-| **Tạo Bảng giá** | Hỏi *Yes* = tạo sheet mới "Bảng giá", *No* = tạo tại ô A1 của sheet hiện tại. Tạo tiêu đề, dòng 5 là tiêu đề cột, kẻ sẵn 50 dòng. |
+| **Tạo Bảng giá** | Chọn *Sheet mới* (thêm sheet "Bảng giá") hoặc *Sheet hiện tại* (tạo tại ô A1). Tạo tiêu đề, dòng 5 là tiêu đề cột, kẻ sẵn 50 dòng. |
 | **Phân tích đơn giá** | Tạo sheet "Phân tích" (25 cột A→Y như mẫu, hệ số ở dòng 5), điền công thức Đơn giá `=VLOOKUP(Số TT,'Phân tích'!…,24,0)`, Thành tiền `=D*F`, `SUBTOTAL` từng hạng mục và dòng **Giá dự thầu**. |
 | **Refresh** | Sau khi thêm/xóa/chèn công tác hoặc sửa khối lượng ở Bảng giá: dựng lại sheet Phân tích, **giữ nguyên** VL, NC, MTC đã nhập và các công thức sửa tay riêng từng dòng (vd hệ số 1.45612 của hạng mục cây xanh). Báo công tác mới cần nhập chi phí, dòng đã bị xóa, Số TT trùng. |
 | **Thiết lập** | Sửa hệ số, thêm/xóa/sắp xếp cột, viết công thức cho sheet Phân tích (xem bên dưới). |
@@ -102,7 +102,8 @@ Tag phải lớn hơn `GDT_VERSION` của bản người dùng đang dùng thì 
 
 ## Mã nguồn & build lại
 
-- `src\*.bas`, `src\frmThietLap.code.bas`, `src\customUI.xml` — mã nguồn (UTF-8, có dấu).
+- `src\*.bas`, `src\clsFlatBtn.cls`, `src\frmThietLap.code.bas` (form Thiết lập), `src\frmMsg.code.bas` (hộp thoại
+  thông báo), `src\customUI.xml` — mã nguồn (UTF-8, có dấu). Bố cục, màu và font của 2 form nằm trong `build.py`.
 - `python build.py` — build lại `build\GiaDuThau.xlam` (cần Excel, `pip install pywin32`, và bật
   *Trust access to the VBA project object model*). Vì VBA chỉ lưu ký tự ANSI, chuỗi tiếng Việt được tự đổi sang
   `U("\u…")` khi build.

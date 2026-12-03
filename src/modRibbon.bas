@@ -48,3 +48,11 @@ Public Sub GDT_TestForm(ByVal modeless As Boolean)
     Load frmThietLap
     If modeless Then frmThietLap.Show vbModeless Else Unload frmThietLap
 End Sub
+
+' Dùng cho kiểm thử tự động: hiện hộp thoại thông báo không chặn để chụp màn hình
+Public Sub GDT_TestMsg(ByVal text As String, ByVal icon As Long, ByVal buttons As Long, ByVal captions As String)
+    Dim f As frmMsg
+    Set f = New frmMsg
+    f.Setup text, icon, buttons, captions
+    f.Show vbModeless
+End Sub

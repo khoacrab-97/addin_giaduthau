@@ -4,7 +4,7 @@ Option Explicit
 ' Phát hành bản mới: tăng GDT_VERSION, build, tạo Release có tag "v" & GDT_VERSION (vd v1.1.0)
 ' và đính kèm file GiaDuThau.xlam.
 
-Public Const GDT_VERSION As String = "1.1.0"
+Public Const GDT_VERSION As String = "1.2.0"
 Private Const REPO As String = "khoacrab-97/addin_giaduthau"
 
 Public Sub CheckUpdate()
@@ -24,7 +24,7 @@ Public Sub CheckUpdate()
     End If
     url = XlamUrl(json)
     If url = "" Then Msg "Bản " & tag & " chưa có file .xlam đính kèm trên Releases.", vbExclamation: Exit Sub
-    If Ask("Đã có bản mới " & tag & " (đang dùng " & GDT_VERSION & ").\nTải và cài đặt?") <> vbYes Then Exit Sub
+    If Ask("Đã có bản mới " & tag & " (đang dùng " & GDT_VERSION & ").\nTải và cài đặt?", vbYesNo, "Tải và cài đặt|Để sau") <> vbYes Then Exit Sub
     InstallFrom url
     Msg "Đã tải bản " & tag & ".\n\nHãy ĐÓNG TẤT CẢ cửa sổ Excel rồi mở lại để dùng bản mới."
     Exit Sub
